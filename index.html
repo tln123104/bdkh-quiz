@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Biến đổi khí hậu</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .question-block {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .question-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .options {
+            list-style: none;
+            padding: 0;
+        }
+        .options li {
+            background: #f9f9f9;
+            margin-bottom: 10px;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            transition: background 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .options li:hover {
+            background: #e9ecef;
+        }
+        .options li.disabled {
+            pointer-events: none;
+        }
+        .options li.correct {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .options li.incorrect {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .icon {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .show-answer-btn {
+            display: none;
+            margin-top: 10px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .show-answer-btn:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Ôn tập Trắc nghiệm: Biến đổi khí hậu</h1>
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    // DỮ LIỆU CÂU HỎI (Bạn có thể copy paste thêm các câu khác vào đây)
+    const questionsData = [
+        {
+            question: "1. Khí O3 (ozon) tồn tại ở tầng nào của khí quyển?",
+            options: ["Tầng đối lưu", "Tầng bình lưu", "Tầng trung lưu", "Tầng nhiệt"],
+            answerIndex: 1 // Vị trí đáp án đúng (Bắt đầu từ 0)
+        },
+        {
+            question: "2. Biểu hiện chủ yếu của biến đổi khí hậu trên toàn lãnh thổ Việt Nam là gì?",
+            options: ["Nhiệt độ trung bình tăng trên phạm vi cả nước", "Nhiệt độ trung bình giảm trên phạm vi cả nước", "Lượng mưa tăng đều ở mọi khu vực", "Băng tan ở các đỉnh núi cao"],
+            answerIndex: 0
+        },
+        {
+            question: "3. Xu thế biến đổi lượng mưa đang diễn ra hiện nay tại Việt Nam là gì?",
+            options: ["Tăng đều trên cả nước", "Giảm đều trên cả nước", "Giảm về phía Bắc, tăng về phía Nam", "Tăng về phía Bắc, giảm về phía Nam"],
+            answerIndex: 2
+        },
+        {
+            question: "4. Mực nước biển tại Việt Nam hiện nay có xu hướng như thế nào?",
+            options: ["Giảm", "Tăng", "Không thay đổi", "Biến động không rõ ràng"],
+            answerIndex: 1
+        },
+        {
+            question: "5. Căn cứ vào nguồn gốc, có bao nhiêu nguyên nhân chính gây ra biến đổi khí hậu?",
+            options: ["1 nguyên nhân (Tự nhiên)", "2 nguyên nhân (Tự nhiên và nhân tạo)", "3 nguyên nhân", "4 nguyên nhân"],
+            answerIndex: 1
+        },
+        {
+            question: "6. Khí nhà kính chủ yếu gồm các chất nào?",
+            options: ["Chỉ gồm CO2 và O2", "Gồm các chất CO2, H2O, CH4, N2O, CFC, HFC, HCFC, O3", "Chỉ gồm CH4 và CFC", "Gồm N2, O2 và Argon"],
+            answerIndex: 1
+        },
+        {
+            question: "7. Trong các khí nhà kính, khí nào đóng góp nhiều nhất vào sự nóng lên toàn cầu?",
+            options: ["CH4 (Mê-tan)", "N2O (Oxit nitơ)", "CFC", "CO2 (Carbon dioxide)"],
+            answerIndex: 3
+        },
+        {
+            question: "8. Nguồn phát thải CO2 là từ hoạt động nào sau đây?",
+            options: ["Sử dụng năng lượng mặt trời", "Trồng cây gây rừng", "Trong quá trình hô hấp của động vật, thực vật, và phân hủy xác động vật", "Quá trình quang hợp của thực vật"],
+            answerIndex: 2
+        },
+        {
+            question: "9. Các hợp chất halocacbon (CFC, HCFC, HFC) được sử dụng nhiều nhất trong các thiết bị nào?",
+            options: ["Tủ lạnh, tủ bảo ôn, bình xịt mỹ phẩm", "Động cơ đốt trong", "Lò vi sóng", "Bếp gas"],
+            answerIndex: 0
+        },
+        {
+            question: "10. Các hiện tượng thời tiết như nắng, mưa, mây, dông, bão... xảy ra ở tầng nào của khí quyển?",
+            options: ["Tầng bình lưu", "Tầng trung lưu", "Tầng đối lưu", "Tầng nhiệt"],
+            answerIndex: 2
+        },
+        {
+            question: "11. Biến đổi khí hậu xảy ra ở nơi nào trên Trái Đất?",
+            options: ["Trong lòng đất", "Trong khí quyển", "Ngoài không gian vũ trụ", "Dưới tầng nước ngầm sâu"],
+            answerIndex: 1
+        },
+        {
+            question: "12. Biến đổi khí hậu đang diễn ra hiện nay chủ yếu đề cập tới sự kiện gì?",
+            options: ["Nóng lên toàn cầu", "Lạnh đi toàn cầu", "Sự thay đổi quỹ đạo Trái Đất", "Suy giảm tầng ôzôn"],
+            answerIndex: 0
+        },
+        {
+            question: "13. Những thay đổi của khí hậu vượt ra khỏi trạng thái trung bình đã được duy trì trong nhiều năm được gọi là gì?",
+            options: ["Thời tiết cực đoan", "Biến đổi khí hậu", "Hiệu ứng nhà kính", "Khí hậu ôn đới"],
+            answerIndex: 1
+        },
+        {
+            question: "14. Hiện tượng nào sau đây là biểu hiện rõ rệt của biến đổi khí hậu?",
+            options: ["Động đất", "Băng tan, nước biển dâng", "Sóng thần do núi lửa", "Nhật thực và Nguyệt thực"],
+            answerIndex: 1
+        },
+        {
+            question: "15. Theo đề cương, có bao nhiêu loại khí nhà kính chủ yếu?",
+            options: ["3 loại", "4 loại", "6 loại", "8 loại"],
+            answerIndex: 2
+        },
+        {
+            question: "16. Băng tan ở các vùng cực hiện nay diễn ra như thế nào?",
+            options: ["Tốc độ tan chảy ngày càng nhanh", "Đã ngừng tan chảy hoàn toàn", "Đang có xu hướng đóng băng trở lại", "Chỉ tan vào mùa đông"],
+            answerIndex: 0
+        },
+        {
+            question: "17. Nhân tố chủ yếu gây nên biến đổi khí hậu là gì?",
+            options: ["Sự dịch chuyển của các mảng kiến tạo", "Hoạt động của núi lửa ngầm", "Gia tăng nồng độ các khí nhà kính trong bầu khí quyển", "Khoảng cách từ Trái Đất đến Mặt Trời thay đổi"],
+            answerIndex: 2
+        },
+        {
+            question: "18. 'Hiệu ứng nhà kính tăng cường' là gì?",
+            options: ["Là hiệu ứng do Mặt Trời tỏa nhiệt mạnh hơn", "Là hiệu ứng nhà kính do việc phát thải khí nhà kính thông qua các hoạt động của con người", "Là hiện tượng tự nhiên hoàn toàn", "Là do cây xanh quang hợp quá mức"],
+            answerIndex: 1
+        },
+        {
+            question: "19. Tác động của biến đổi khí hậu đến thời tiết như thế nào?",
+            options: ["Thời tiết mát mẻ và ổn định hơn", "Lượng mưa phân bố đồng đều hơn", "Hạn hán kéo dài hơn, thường xuyên hơn, nghiêm trọng hơn", "Không còn xuất hiện bão lũ"],
+            answerIndex: 2
+        },
+        {
+            question: "20. Biến đổi khí hậu tác động như thế nào đến đa dạng sinh học?",
+            options: ["Thay đổi về thành phần của quần xã sinh vật", "Giúp sinh vật phát triển mạnh mẽ hơn", "Không làm thay đổi môi trường sống", "Làm tăng số lượng mọi loài động vật"],
+            answerIndex: 0
+        },
+        {
+            question: "21. Hiệu ứng nhà kính là gì?",
+            options: ["Là khả năng giữ nhiệt của bầu khí quyển do các khí nhà kính hấp thụ bức xạ nhiệt", "Là hiện tượng Trái Đất tự làm mát", "Là sự phản xạ ánh sáng Mặt Trời từ băng tuyết", "Là quá trình thực vật hấp thụ CO2"],
+            answerIndex: 0
+        },
+        {
+            question: "22. Biểu hiện chung của biến đổi khí hậu ở Việt Nam là gì?",
+            options: ["Nhiệt độ trung bình giảm", "Nhiệt độ tăng", "Mưa đá xuất hiện thường xuyên", "Gió mùa hoàn toàn biến mất"],
+            answerIndex: 1
+        },
+        {
+            question: "23. Tác động của biến đổi khí hậu đến lượng mưa trên Thế giới như thế nào?",
+            options: ["Lượng mưa giảm ở mọi nơi", "Lượng mưa tăng nhiều trên cục bộ gây ra lụt lội nghiêm trọng", "Lượng mưa phân bố đều đặn quanh năm", "Hoàn toàn không có mưa vào mùa hè"],
+            answerIndex: 1
+        },
+        {
+            question: "24. Các đối tượng dễ bị tổn thương dưới tác động của Biến đổi khí hậu là ai?",
+            options: ["Thanh niên khỏe mạnh", "Người có thu nhập cao", "Người cao tuổi, trẻ em, thanh thiếu niên, phụ nữ", "Nam giới trong độ tuổi lao động"],
+            answerIndex: 2
+        },
+        {
+            question: "25. Biến đổi khí hậu tác động như thế nào đến lĩnh vực cung ứng năng lượng?",
+            options: ["Làm tăng sản lượng nhiệt điện", "Giảm sản lượng thủy điện do hạn hán gia tăng", "Không ảnh hưởng đến các nhà máy điện", "Làm giảm nhu cầu sử dụng điện"],
+            answerIndex: 1
+        },
+        {
+            question: "26. Biến đổi khí hậu tác động như thế nào đến ngành du lịch?",
+            options: ["Cơ sở hạ tầng tại các địa điểm du lịch bị tàn phá", "Khách du lịch tăng đột biến vào mùa hè", "Giảm chi phí vận hành các khu du lịch", "Khí hậu ấm lên giúp phát triển du lịch băng tuyết"],
+            answerIndex: 0
+        },
+        {
+            question: "27. Biến đổi khí hậu tác động như thế nào đến thanh thiếu niên và trẻ em?",
+            options: ["Gây gián đoạn giáo dục và gia tăng nguy cơ suy dinh dưỡng", "Giúp tăng cường sức đề kháng tự nhiên", "Không có tác động gì đáng kể", "Tạo ra nhiều cơ hội vui chơi ngoài trời hơn"],
+            answerIndex: 0
+        },
+        {
+            question: "28. Biến đổi khí hậu tác động như thế nào đến Châu Âu?",
+            options: ["Mùa đông trở nên khắc nghiệt hơn ở mọi quốc gia", "Nguy cơ hạn hán và cháy rừng tăng cao ở miền Nam", "Băng tan làm ngập lụt toàn bộ lục địa", "Sản lượng nông nghiệp tăng mạnh"],
+            answerIndex: 1
+        },
+        {
+            question: "29. Diễn biến của các hiện tượng thời tiết cực đoan như thế nào dưới tác động của Biến đổi khí hậu?",
+            options: ["Xảy ra theo chu kỳ cố định và dễ dự báo", "Số lượng ngày cực nóng và cực lạnh trong năm gia tăng", "Cường độ các cơn bão ngày càng giảm", "Hoàn toàn biến mất"],
+            answerIndex: 1
+        },
+        {
+            question: "30. Thích ứng với biến đổi khí hậu được định nghĩa như thế nào (theo Luật BVMT 2020)?",
+            options: ["Sự điều chỉnh của tự nhiên và con người nhằm giảm tác động tiêu cực hoặc tận dụng cơ hội của BĐKH", "Di dời toàn bộ dân cư khỏi vùng ven biển", "Chỉ sử dụng năng lượng tái tạo", "Cấm hoàn toàn các nhà máy xả thải"],
+            answerIndex: 0
+        },
+        {
+            question: "31. Giảm nhẹ biến đổi khí hậu có nghĩa là gì?",
+            options: ["Các biện pháp nhằm giảm rác thải, giảm hiệu ứng nhà kính hoặc tăng khả năng hấp thụ CO2", "Trồng thật nhiều hoa trong thành phố", "Xây dựng đê biển chống ngập", "Chuyển đổi sang sử dụng 100% xe điện ngay lập tức"],
+            answerIndex: 0
+        },
+        {
+            question: "32. Dấu chân carbon (Carbon footprint) là gì?",
+            options: ["Lượng CO2 mà một người hít vào mỗi ngày", "Tổng lượng khí nhà kính phát thải do hoạt động của một cá nhân, tổ chức hoặc sự kiện", "Dấu vết để lại trên mặt đất sau khi đốt than", "Tỉ lệ cây xanh được trồng trên đầu người"],
+            answerIndex: 1
+        },
+        {
+            question: "33. Chỉ số nào được sử dụng để đo lường mức độ phát thải khí nhà kính?",
+            options: ["AQI", "UV", "CO2e", "PPM"],
+            answerIndex: 2
+        },
+        {
+            question: "34. Biện pháp nào sau đây là một giải pháp 'thích ứng' với biến đổi khí hậu?",
+            options: ["Sử dụng năng lượng mặt trời", "Trồng rừng để hấp thụ CO2", "Xây dựng hệ thống đê kè để bảo vệ bờ biển khỏi nước biển dâng", "Đóng cửa các nhà máy nhiệt điện than"],
+            answerIndex: 2
+        },
+        {
+            question: "35. Đâu là ví dụ về thích ứng 'phi công trình'?",
+            options: ["Xây dựng hồ chứa nước lớn", "Thay đổi lịch trình thời vụ để phù hợp với điều kiện khí hậu mới", "Đắp đê ngăn mặn", "Xây nhà chống bão"],
+            answerIndex: 1
+        },
+        {
+            question: "36. Tại sao năng lượng tái tạo giúp 'giảm nhẹ' biến đổi khí hậu?",
+            options: ["Vì chúng làm lạnh bầu khí quyển", "Vì chúng không tạo ra hoặc tạo ra rất ít CO2 trong quá trình sản xuất điện", "Vì chúng hút khí CO2 từ không khí", "Vì chúng tạo ra nhiều khí Oxy"],
+            answerIndex: 1
+        },
+        {
+            question: "37. Hệ thống năng lượng nào dưới đây có mức phát thải CO2 thấp nhất?",
+            options: ["Nhiệt điện than", "Động cơ diesel", "Điện mặt trời và điện gió", "Khí tự nhiên"],
+            answerIndex: 2
+        },
+        {
+            question: "38. Công nghệ thu giữ và lưu trữ carbon (CCS) là gì?",
+            options: ["Trồng cây trong lồng kính", "Công nghệ thu giữ CO2 từ nguồn phát thải lớn và lưu trữ dưới lòng đất để tránh phát thải vào khí quyển", "Hệ thống lọc bụi của ô tô", "Quá trình nén không khí thành đá khô"],
+            answerIndex: 1
+        },
+        {
+            question: "39. Tại sao thị trường tín chỉ carbon lại quan trọng?",
+            options: ["Giúp các công ty có thể xả thải thoải mái", "Giúp kiểm soát phát thải khí nhà kính thông qua cơ chế thị trường", "Loại bỏ hoàn toàn khí CO2 ngay lập tức", "Ép buộc các nước nghèo ngừng sản xuất"],
+            answerIndex: 1
+        },
+        {
+            question: "40. Tín chỉ carbon có thể được tạo ra từ đâu?",
+            options: ["Các dự án giảm phát thải như trồng rừng và năng lượng tái tạo", "Hoạt động khai thác than đá", "Việc sử dụng nhiều phương tiện giao thông cá nhân", "Đốt rác thải sinh hoạt"],
+            answerIndex: 0
+        },
+        {
+            question: "41. Việt Nam cam kết điều gì tại Hội nghị COP26?",
+            options: ["Chỉ sử dụng xe điện vào năm 2040", "Đóng cửa toàn bộ nhà máy nhiệt điện", "Đạt mức phát thải ròng bằng 0 (Net Zero) vào năm 2050", "Không sử dụng túi nilon từ năm 2030"],
+            answerIndex: 2
+        },
+        {
+            question: "42. Chính phủ Việt Nam đã ban hành chiến lược nào để ứng phó với biến đổi khí hậu?",
+            options: ["Chiến lược phát triển công nghiệp nặng", "Chiến lược quốc gia về biến đổi khí hậu giai đoạn đến năm 2050", "Chiến lược di dời dân cư ven biển", "Chiến lược khai thác cạn kiệt tài nguyên"],
+            answerIndex: 1
+        },
+        {
+            question: "43. Việt Nam đang thúc đẩy loại năng lượng nào để giảm phát thải CO2?",
+            options: ["Nhiệt điện than", "Năng lượng hạt nhân", "Năng lượng mặt trời, điện gió", "Nhiên liệu sinh hoạt truyền thống (than, củi)"],
+            answerIndex: 2
+        },
+        {
+            question: "44. Dự án nào giúp giảm phát thải khí nhà kính tại Việt Nam?",
+            options: ["Mở rộng khai thác dầu mỏ", "Các chương trình phát triển năng lượng tái tạo như điện gió ngoài khơi", "Xây dựng thêm các nhà máy luyện thép", "Phát triển mạnh các khu công nghiệp hóa chất"],
+            answerIndex: 1
+        },
+        {
+            question: "45. Đâu KHÔNG PHẢI là xu hướng của hiện tượng thời tiết cực đoan trong điều kiện biến đổi khí hậu ngày nay?",
+            options: ["Bão có sức tàn phá mạnh hơn", "Hạn hán kéo dài và khốc liệt hơn", "Gia tăng cường độ của các cơn động đất", "Mưa lớn gây ngập lụt cục bộ thường xuyên hơn"],
+            answerIndex: 2
+        },
+        {
+            question: "46. Xu thế chung của biến đổi về số ngày rét đậm, rét hại đang diễn ra tại Việt Nam hiện nay là gì?",
+            options: ["Tăng lên rõ rệt", "Không thay đổi", "Giảm rõ rệt", "Biến mất hoàn toàn"],
+            answerIndex: 2
+        },
+        {
+            question: "47. Xu hướng nắng nóng ở Việt Nam đang diễn ra như thế nào trong điều kiện biến đổi khí hậu hiện nay?",
+            options: ["Chỉ tăng ở miền Trung", "Giảm đi ở khu vực miền Bắc", "Tăng trên hầu hết các vùng khí hậu", "Không có thay đổi đáng kể"],
+            answerIndex: 2
+        },
+        {
+            question: "48. Khí nhà kính nào sau đây hoàn toàn do con người tạo ra?",
+            options: ["CO2 (Carbon dioxide)", "CH4 (Mê-tan)", "CFC, HFC, HCFC", "H2O (Hơi nước)"],
+            answerIndex: 2
+        },
+        {
+            question: "49. Nguyên nhân nào sau đây làm gia tăng hiệu ứng nhà kính?",
+            options: ["Sử dụng năng lượng gió", "Các phương tiện giao thông vận tải dùng xăng, dầu", "Quá trình quang hợp của thực vật", "Sự vận động của mảng kiến tạo địa chất"],
+            answerIndex: 1
+        },
+        {
+            question: "50. Điểm khác nhau cơ bản giữa 'Biến đổi khí hậu' và 'Nóng lên toàn cầu' là gì?",
+            options: ["Nóng lên toàn cầu là do tự nhiên còn BĐKH do con người", "Nóng lên toàn cầu chỉ sự tăng nhiệt độ bề mặt Trái Đất, còn BĐKH bao gồm cả sự nóng lên toàn cầu và những thay đổi cực đoan về thời tiết", "BĐKH chỉ xảy ra ở một số quốc gia", "Không có sự khác biệt"],
+            answerIndex: 1
+        },
+        {
+            question: "51. Đặc điểm của các hiện tượng thời tiết cực đoan trong điều kiện biến đổi khí hậu hiện nay thế nào?",
+            options: ["Xảy ra theo chu kỳ cố định", "Diễn biến phức tạp và khó đoán", "Chỉ xảy ra ở vùng ôn đới", "Cường độ ngày càng suy yếu"],
+            answerIndex: 1
+        },
+        {
+            question: "52. Rác thải có tác động gì tới biến đổi khí hậu?",
+            options: ["Giúp làm mát bề mặt đất", "Hấp thụ CO2 trong không khí", "Quá trình phân hủy của rác thải sẽ phát thải vào khí quyển 1 lượng lớn các khí nhà kính (đặc biệt là khí Mê-tan)", "Không có tác động gì"],
+            answerIndex: 2
+        },
+        {
+            question: "53. Biểu hiện của các đợt không khí lạnh ở Việt Nam do biến đổi khí hậu ngày nay là gì?",
+            options: ["Tăng cường độ lạnh buốt vào mỗi mùa đông", "Trở nên dễ dự báo hơn theo từng năm", "Hoàn toàn không còn xuất hiện", "Suy giảm, tuy nhiên sự xuất hiện các đợt lạnh thất thường có xu hướng diễn ra thường xuyên hơn"],
+            answerIndex: 3
+        },
+        {
+            question: "54. Đặc điểm mưa ở Việt Nam do biến đổi khí hậu hiện nay?",
+            options: ["Số lượng các đợt mưa lớn gia tăng trên hầu hết các khu vực", "Lượng mưa phân bố đều đặn qua các tháng", "Hoàn toàn không có mưa vào mùa khô", "Mưa phùn kéo dài suốt cả năm"],
+            answerIndex: 0
+        },
+        {
+            question: "55. Điều gì sẽ xảy ra nếu không có 'hiệu ứng nhà kính tự nhiên'?",
+            options: ["Trái Đất sẽ trở nên quá nóng", "Khí hậu sẽ trở nên mát mẻ lý tưởng", "Trái đất sẽ quá lạnh, con người và sinh vật sẽ không thể sống được", "Không có chuyện gì xảy ra"],
+            answerIndex: 2
+        },
+        {
+            question: "56. Biến đổi khí hậu tác động như thế nào đến sự phân bố của các loài sinh vật?",
+            options: ["Dịch chuyển lên phía Bắc và lên các khu vực cao hơn", "Tập trung đông đúc ở vùng xích đạo", "Di cư xuống vùng biển sâu", "Không làm thay đổi sự phân bố"],
+            answerIndex: 0
+        },
+        {
+            question: "57. Biến đổi khí hậu tác động như thế nào đến vòng đời và chu kỳ sinh học của các loài sinh vật?",
+            options: ["Làm tuổi thọ sinh vật tăng lên", "Nhiều loài thực vật nở hoa sớm hơn so với bình thường", "Làm chậm quá trình phát triển của động vật", "Ngăn chặn sự sinh sản của chim di cư"],
+            answerIndex: 1
+        },
+        {
+            question: "58. Biến đổi khí hậu có ảnh hưởng gì đến khả năng tuyệt chủng của sinh vật?",
+            options: ["Làm tăng sự đa dạng sinh học toàn cầu", "Số lượng rạn san hô có nguy cơ biến mất trên toàn cầu", "Giúp sinh vật tiến hóa nhanh hơn", "Không liên quan đến sự tuyệt chủng"],
+            answerIndex: 1
+        },
+        {
+            question: "59. Biến đổi khí hậu tác động như thế nào đến sản xuất nông nghiệp trên thế giới?",
+            options: ["Tăng năng suất mùa màng ổn định", "Loại bỏ sâu bệnh hại cây trồng", "Nguy cơ tuyệt chủng của các loài động thực vật và biến mất của các nguồn gen quý tăng cao", "Tiết kiệm lượng nước tưới tiêu"],
+            answerIndex: 2
+        },
+        {
+            question: "60. Đâu là tác động của Biến đổi khí hậu đến lĩnh vực trồng trọt của sản xuất nông nghiệp?",
+            options: ["Làm đất đai màu mỡ hơn", "Dẫn đến thiếu nước sản xuất và xuất hiện thêm nhiều dịch bệnh mới", "Cây trồng sinh trưởng nhanh gấp đôi", "Hạn chế sự phát triển của cỏ dại"],
+            answerIndex: 1
+        },
+        {
+            question: "61. Biến đổi khí hậu tác động như thế nào đến hoạt động chăn nuôi?",
+            options: ["Tăng cường sức đề kháng cho vật nuôi", "Cải thiện chất lượng thịt", "Sóng nhiệt kéo dài làm giảm sản lượng chăn nuôi", "Giảm chi phí thức ăn chăn nuôi"],
+            answerIndex: 2
+        },
+        {
+            question: "62. Sức khỏe cộng đồng bị ảnh hưởng như thế nào do biến đổi khí hậu?",
+            options: ["Kéo dài tuổi thọ trung bình", "Giúp con người ít mắc bệnh hô hấp", "Xuất hiện trở lại và lây lan các dịch bệnh truyền nhiễm", "Cải thiện hệ miễn dịch tự nhiên"],
+            answerIndex: 2
+        },
+        {
+            question: "63. Điều nào sau đây do Biến đổi khí hậu tác động đến sức khỏe người cao tuổi?",
+            options: ["Nhiệt độ tăng cao làm tăng nguy cơ mắc bệnh tim mạch", "Giảm nguy cơ mắc bệnh xương khớp", "Cải thiện trí nhớ", "Giúp hệ tiêu hóa hoạt động tốt hơn"],
+            answerIndex: 0
+        },
+        {
+            question: "64. Đâu là ảnh hưởng chính của biến đổi khí hậu đến phụ nữ?",
+            options: ["Giảm gánh nặng công việc gia đình", "Tạo ra nhiều cơ hội việc làm", "Không có sự khác biệt so với nam giới", "Tăng nguy cơ giảm thu nhập và ảnh hưởng nặng đến sức khỏe sinh sản"],
+            answerIndex: 3
+        },
+        {
+            question: "65. Biến đổi khí hậu tác động như thế nào đến khu vực Châu Phi?",
+            options: ["Phát triển mạnh nông nghiệp lúa nước", "Hạn hán kéo dài làm giảm năng suất và sản lượng cây trồng", "Nhiệt độ giảm mạnh gây ra rét đậm", "Không bị ảnh hưởng"],
+            answerIndex: 1
+        },
+        {
+            question: "66. Biến đổi khí hậu tác động như thế nào đến khu vực Châu Á?",
+            options: ["Đóng băng các khu vực nhiệt đới", "Sa mạc hóa trên toàn lục địa", "Xâm nhập mặn tăng (đặc biệt tại các vùng đồng bằng)", "Tuyệt chủng sinh vật biển"],
+            answerIndex: 2
+        },
+        {
+            question: "67. Biến đổi khí hậu tác động như thế nào đến khu vực Nam Mỹ và vùng Caribe?",
+            options: ["Gia tăng diện tích đất nông nghiệp", "Diện tích rừng nhiệt đới đang thu hẹp nhanh chóng", "Đóng băng các dòng sông lớn", "Không có tác động đáng kể"],
+            answerIndex: 1
+        },
+        {
+            question: "68. Biến đổi khí hậu tác động như thế nào đến vùng Cực của Trái Đất?",
+            options: ["Băng ngày càng dày hơn", "Hình thành thêm nhiều núi băng", "Nhiệt độ không đổi", "Băng tan làm thu hẹp nơi ở của các loài sinh vật vùng lạnh"],
+            answerIndex: 3
+        },
+        {
+            question: "69. Tài nguyên nước của Việt Nam chịu ảnh hưởng gì của Biến đổi khí hậu?",
+            options: ["Lưu lượng nước trên hầu hết các hệ thống sông tăng", "Cạn kiệt hoàn toàn các dòng sông", "Nước ngọt dồi dào phân bố đều", "Không có sự thay đổi"],
+            answerIndex: 0
+        },
+        {
+            question: "70. Hiện tượng thoái hóa đất diễn ra như thế nào dưới tác động của Biến đổi khí hậu tại Việt Nam?",
+            options: ["Đất đai ngày càng phì nhiêu", "Tăng nguy cơ đất đai bị khô cằn", "Quá trình thoái hóa dừng lại hoàn toàn", "Chỉ xảy ra ở khu vực đồi núi"],
+            answerIndex: 1
+        },
+        {
+            question: "71. Biến đổi khí hậu tác động như thế nào đến lĩnh vực lâm nghiệp của Việt Nam?",
+            options: ["Làm tăng diện tích rừng che phủ toàn quốc", "Làm thay đổi cơ cấu cây rừng, tăng nguy cơ cháy rừng, phát triển sâu bệnh hại, và làm suy giảm đa dạng sinh học của hệ sinh thái rừng", "Giúp cây trồng quang hợp mạnh và sinh trưởng nhanh hơn", "Không có tác động nào đáng kể"],
+            answerIndex: 1
+        },
+        {
+            question: "72. Biến đổi khí hậu tác động như thế nào đến lĩnh vực nuôi trồng và khai thác thủy sản của Việt Nam?",
+            options: ["Năng suất đánh bắt xa bờ tăng vọt", "Cá nước ngọt phát triển mạnh hơn cá nước mặn", "Diện tích nuôi trồng thủy sản nước ngọt giảm đáng kể", "Môi trường sống của các loài tôm cá được mở rộng"],
+            answerIndex: 2
+        },
+        {
+            question: "73. Đâu là tác động của biến đổi khí hậu đến khu vực Đồng bằng Sông Cửu Long?",
+            options: ["Giảm thiểu hoàn toàn được bão lũ", "Diện tích nuôi cá nước ngọt giảm", "Nông nghiệp lúa nước phát triển gấp đôi", "Đất đai ngày càng trở nên màu mỡ do phù sa"],
+            answerIndex: 1
+        },
+        {
+            question: "74. Biến đổi khí hậu tác động như thế nào đến khu vực Đồng bằng Bắc Bộ?",
+            options: ["Lũ lụt và sạt lở đất xảy ra nhiều hơn do thời tiết cực đoan", "Trở thành hoang mạc khô cằn", "Thường xuyên xuất hiện tuyết rơi vào mùa đông", "Nhiệt độ mát mẻ và ôn hòa quanh năm"],
+            answerIndex: 0
+        },
+        {
+            question: "75. Biến đổi khí hậu tác động như thế nào đến sự đa dạng sinh học thủy sản của Việt Nam?",
+            options: ["Tăng cường số lượng các loài cá nước lạnh", "Đa dạng sinh học tại các vùng cửa sông, rừng ngập mặn bị thay đổi", "Không có sự biến đổi nào đáng kể", "Ngăn chặn sự tuyệt chủng của các loài rùa biển"],
+            answerIndex: 1
+        },
+        {
+            question: "76. Nhiệt độ trung bình gia tăng ảnh hưởng như thế nào đến lĩnh vực lâm nghiệp của Việt Nam?",
+            options: ["Giảm thiểu nguy cơ cháy rừng do độ ẩm tăng", "Cây cối ngừng quá trình quang hợp", "Tăng nguy cơ cháy rừng ở tất cả các vùng sinh thái và phát triển sâu bệnh hại", "Làm diện tích băng tuyết bao phủ các ngọn núi cao"],
+            answerIndex: 2
+        },
+        {
+            question: "77. Nước biển dâng gây nên nguy cơ gì đến lĩnh vực trồng trọt của sản xuất nông nghiệp?",
+            options: ["Xâm nhập mặn làm giảm trữ lượng nước ngọt vào mùa khô và ô nhiễm đất trồng trọt", "Cung cấp thêm lượng khoáng chất quý giá cho cây", "Làm tăng diện tích đất nông nghiệp ven biển", "Rửa trôi hoàn toàn các mầm bệnh trong đất"],
+            answerIndex: 0
+        },
+        {
+            question: "78. Sự khác biệt chính giữa 'Thích ứng' và 'Giảm nhẹ' biến đổi khí hậu là gì?",
+            options: ["Thích ứng là bảo vệ môi trường, giảm nhẹ là phát triển kinh tế", "Thích ứng giúp con người và hệ sinh thái điều chỉnh để đối phó với BĐKH; Giảm nhẹ tập trung vào giảm rác thải khí nhà kính", "Thích ứng chỉ dành cho con người, giảm nhẹ dành cho thiên nhiên", "Cả hai khái niệm này đều có ý nghĩa hoàn toàn giống nhau"],
+            answerIndex: 1
+        },
+        {
+            question: "79. Điều gì có thể xảy ra nếu không có các biện pháp thích ứng và giảm nhẹ biến đổi khí hậu?",
+            options: ["Trái đất sẽ tự phục hồi sau vài thập kỷ", "Khí hậu sẽ từ từ trở lại trạng thái của thế kỷ 19", "Con người sẽ tự động tiến hóa để chịu được sự khắc nghiệt", "Sự gia tăng tần suất và mức độ nghiêm trọng của các thảm họa thiên nhiên như bão, lũ, và hạn hán"],
+            answerIndex: 3
+        },
+        {
+            question: "80. Những yếu tố nào quyết định khả năng thích ứng của một quốc gia với biến đổi khí hậu?",
+            options: ["Chỉ cần có nhiều tiền và viện trợ quốc tế", "Chỉ phụ thuộc vào vị trí địa lý thuận lợi", "Kinh tế, công nghệ, thể chế, văn hóa, tài nguyên thiên nhiên", "Mật độ dân số đông đúc"],
+            answerIndex: 2
+        },
+        {
+            question: "81. Hoạt động nào sau đây phát thải CO2 nhiều nhất?",
+            options: ["Sử dụng năng lượng điện gió, năng lượng mặt trời", "Sử dụng nhiên liệu hóa thạch trong sản xuất điện", "Trồng trọt lúa nước và hoa màu", "Hoạt động hô hấp tự nhiên của con người"],
+            answerIndex: 1
+        },
+        {
+            question: "82. Những khu vực nào dễ bị tổn thương nhất trước tác động của biến đổi khí hậu?",
+            options: ["Các khu vực đồi núi cao", "Các quốc gia nằm sâu trong lục địa", "Các vùng sa mạc hoang vắng", "Các quốc gia đảo nhỏ và vùng ven biển"],
+            answerIndex: 3
+        },
+        {
+            question: "83. Biện pháp nào giúp cộng đồng ven biển thích ứng với biến đổi khí hậu?",
+            options: ["Di dời toàn bộ đất nước đi nơi khác", "Trồng rừng ngập mặn để giảm tác động của sóng biển và sạt lở", "Xây dựng các nhà chọc trời ven bờ biển", "Phá bỏ các hệ thống đê điều"],
+            answerIndex: 1
+        },
+        {
+            question: "84. Tại sao thích ứng với biến đổi khí hậu lại quan trọng đối với nông nghiệp?",
+            options: ["Giúp duy trì năng suất cây trồng trong điều kiện khí hậu thay đổi", "Để tăng giá nông sản trên thị trường thế giới", "Để có lý do chuyển đổi toàn bộ đất nông nghiệp sang công nghiệp", "Vì nông nghiệp không hề phát thải khí nhà kính"],
+            answerIndex: 0
+        },
+        {
+            question: "85. Biện pháp nào sau đây giúp các đô thị thích ứng với hiện tượng nóng lên toàn cầu?",
+            options: ["Xây dựng nhiều nhà máy nhiệt điện than hơn", "Bê tông hóa toàn bộ các khu đất trống", "Khuyến khích sử dụng xe ô tô cá nhân chạy bằng xăng", "Tăng diện tích cây xanh và mặt nước trong thành phố"],
+            answerIndex: 3
+        },
+        {
+            question: "86. Tại sao việc quản lý tài nguyên nước là một phần quan trọng trong thích ứng với biến đổi khí hậu?",
+            options: ["Giúp đảm bảo nguồn nước sạch cho sinh hoạt và sản xuất khi khí hậu thay đổi", "Vì nước biển dâng sẽ tự động cung cấp đủ nước ngọt", "Để dư thừa nước xuất khẩu sang các nước khác", "Vì biến đổi khí hậu luôn làm tăng lượng nước ngầm"],
+            answerIndex: 0
+        },
+        {
+            question: "87. Trong lâm nghiệp, biện pháp thích ứng nào thường được sử dụng?",
+            options: ["Khai thác trắng toàn bộ rừng tự nhiên", "Chuyển đất rừng sang đất khu công nghiệp để phát triển kinh tế", "Tăng cường bảo vệ rừng và phát triển hệ thống trồng cây mới", "Chỉ trồng một loại cây duy nhất trên diện rộng"],
+            answerIndex: 2
+        },
+        {
+            question: "88. Nhóm đối tượng nào cần ưu tiên thực hiện các biện pháp thích ứng với biến đổi khí hậu?",
+            options: ["Chuyên gia tài chính, ngân hàng", "Nông dân, ngư dân, người dân vùng ven biển", "Nhân viên văn phòng tại các khu đô thị lớn", "Khách du lịch quốc tế"],
+            answerIndex: 1
+        },
+        {
+            question: "89. Công nghệ nào có thể giúp giảm thiểu tác động của biến đổi khí hậu đối với nguồn nước?",
+            options: ["Công nghệ đốt rác thải sinh hoạt", "Hệ thống lọc bụi không khí", "Hệ thống thu gom và tái sử dụng nước mưa", "Công nghệ sản xuất xe xăng giá rẻ"],
+            answerIndex: 2
+        },
+        {
+            question: "90. Đâu là yếu tố quyết định đến hiệu quả của các biện pháp thích ứng với biến đổi khí hậu?",
+            options: ["Sự ủng hộ của các tổ chức quốc tế", "Diện tích lãnh thổ của quốc gia", "Khả năng tài chính, công nghệ, nhận thức và sự hợp tác của cộng đồng", "Số lượng các nhà khoa học trong nước"],
+            answerIndex: 2
+        },
+        {
+            question: "91. Giảm nhẹ biến đổi khí hậu chủ yếu tập trung vào mục tiêu nào?",
+            options: ["Xây đê chắn sóng", "Giảm rác thải khí nhà kính vào khí quyển", "Di dời người dân khỏi vùng ngập lụt", "Thích nghi với nhiệt độ ngày càng cao"],
+            answerIndex: 1
+        },
+        {
+            question: "92. Nhóm giải pháp nào sau đây thuộc giảm nhẹ biến đổi khí hậu?",
+            options: ["Thay đổi lịch gieo hạt", "Phát triển năng lượng tái tạo để thay thế nhiên liệu hóa thạch", "Xây dựng hầm trú bão", "Trồng cây chịu hạn mặn"],
+            answerIndex: 1
+        },
+        {
+            question: "93. Oxi nằm ở tầng nào của khí quyển?",
+            options: ["Tầng bình lưu", "Tầng nhiệt", "Tầng đối lưu", "Tầng trung lưu"],
+            answerIndex: 2
+        },
+        {
+            question: "94. Khí hậu là gì?",
+            options: ["Là hiện tượng thay đổi đột ngột của nhiệt độ trong ngày", "Là mức độ trung bình của thời tiết trong một không gian nhất định và khoảng thời gian dài (thường là 30 năm)", "Là lượng mưa đo được trong một khu vực nhỏ", "Là trạng thái của bầu trời tại một thời điểm"],
+            answerIndex: 1
+        },
+        {
+            question: "95. Thời tiết là gì?",
+            options: ["Thời tiết là trạng thái của bầu khí quyển tại một địa điểm trong một thời gian nhất định", "Là chu kỳ 30 năm của khí quyển", "Là sự tăng lên của nhiệt độ toàn cầu", "Là sự thay đổi của mực nước biển"],
+            answerIndex: 0
+        },
+        {
+            question: "96. Thế nào là biến đổi khí hậu?",
+            options: ["Là hiện tượng nhật thực và nguyệt thực", "Biến đổi khí hậu là sự thay đổi đáng kể và lâu dài của các yếu tố khí hậu như nhiệt độ, lượng mưa, gió...", "Là sự thay đổi thời tiết từ sáng sang chiều", "Là những cơn mưa rào bất chợt vào mùa hè"],
+            answerIndex: 1
+        },
+        {
+            question: "97. Vai trò của các khí nhà kính là gì?",
+            options: ["Duy trì nhiệt độ cho trái đất", "Làm thủng tầng ozon", "Làm đóng băng toàn bộ đại dương", "Tạo ra các cơn bão mạnh"],
+            answerIndex: 0
+        },
+        {
+            question: "98. Điền từ thích hợp vào chỗ trống: '.......... là trạng thái thời tiết trung bình trong nhiều năm'?",
+            options: ["Thời tiết", "Khí hậu", "Biến đổi khí hậu", "Hiệu ứng nhà kính"],
+            answerIndex: 2 
+        },
+        {
+            question: "99. Điền từ còn thiếu vào câu sau: 'Biến đổi khí hậu đang diễn ra hiện nay chủ yếu đề cập tới sự...'?",
+            options: ["Biến đổi quỹ đạo", "Suy giảm tầng ozon", "Lạnh đi toàn cầu", "Nóng lên toàn cầu"],
+            answerIndex: 3
+        },
+        {
+            question: "100. Điền từ: 'Hiệu ứng nhà kính là khả năng giữ nhiệt của bầu khí quyển do.......... có khả năng giữ lại nhiệt tỏa ra từ bề mặt Trái Đất'?",
+            options: ["Các đám mây trắng", "Các dòng hải lưu", "Các khí nhà kính", "Tầng ozon"],
+            answerIndex: 2
+        },
+        {
+            question: "101. Theo đề cương, có bao nhiêu loại khí nhà kính chủ yếu?",
+            options: ["2 loại", "4 loại", "6 loại", "8 loại"],
+            answerIndex: 2
+        },
+        {
+            question: "102. Biến đổi khí hậu diễn ra ở nơi nào trên Trái Đất?",
+            options: ["Ngoài không gian", "Trong khí quyển", "Dưới đáy đại dương sâu", "Trong tâm Trái Đất"],
+            answerIndex: 1
+        },
+        {
+            question: "103. Nguồn phát thải CO2 chủ yếu ở đâu?",
+            options: ["Bài tiết, phân hủy xác chết động vật", "Đá và khoáng chất", "Từ quá trình sinh sản của thực vật", "Trong các đại dương"],
+            answerIndex: 0
+        },
+        {
+            question: "104. Biểu hiện của biến đổi khí hậu tại Việt Nam chủ yếu được đề cập tới là gì?",
+            options: ["Tuyết rơi dày đặc", "Gió mùa yếu đi", "Mưa đá tăng mạnh", "Nắng, nhiệt độ tăng"],
+            answerIndex: 3
+        },
+        {
+            question: "105. Đặc điểm của biến đổi khí hậu diễn ra như thế nào?",
+            options: ["Chỉ diễn ra ở châu Âu", "Cực đoan, diễn ra trên phạm vi toàn cầu và khu vực, đặc biệt là việc phát thải khí nhà kính", "Không liên quan đến hoạt động của con người", "Rất ổn định và dễ dự báo"],
+            answerIndex: 1
+        },
+        {
+            question: "106. Tác động của Biến đổi khí hậu đến lượng mưa trên thế giới là gì?",
+            options: ["Lượng mưa luôn bằng nhau ở mọi nơi", "Chỉ xuất hiện mưa phùn rải rác", "Gây ra cục bộ nghiêm trọng", "Giúp phân bố lượng mưa cân bằng hoàn hảo"],
+            answerIndex: 2
+        },
+        {
+            question: "107. Nhóm đối tượng nào được coi là dễ bị tổn thương dưới tác động của Biến đổi khí hậu?",
+            options: ["Người lao động trưởng thành", "Người già, trẻ em, phụ nữ có thai", "Sinh viên các trường đại học", "Vận động viên thể thao"],
+            answerIndex: 1
+        },
+        {
+            question: "108. Biến đổi khí hậu tác động như thế nào đến lĩnh vực cung ứng năng lượng?",
+            options: ["Làm hư hỏng cơ sở hạ tầng năng lượng", "Tăng nhu cầu năng lượng để làm mát", "Sản lượng thủy điện suy giảm do hạn hán", "Tất cả các đáp án trên"],
+            answerIndex: 3
+        },
+        {
+            question: "109. Biến đổi khí hậu tác động như thế nào đến ngành du lịch?",
+            options: ["Cơ sở hạ tầng du lịch bị phá hủy", "Mùa du lịch biển bị rút ngắn hoặc gián đoạn", "Du khách e ngại các khu vực thường có thiên tai", "Tất cả các đáp án trên"],
+            answerIndex: 3
+        },
+        {
+            question: "110. Biến đổi khí hậu ảnh hưởng như thế nào đến thanh thiếu niên?",
+            options: ["Gây gián đoạn quá trình học tập do bão lũ", "Ảnh hưởng đến sức khỏe và sự phát triển thể chất", "Gia tăng căng thẳng tâm lý về tương lai môi trường", "Tất cả các phương án trên"],
+            answerIndex: 3
+        },
+        {
+            question: "111. Châu Âu chịu tác động của biến đổi khí hậu ra sao?",
+            options: ["Nguy cơ hạn hán và cháy rừng tăng cao ở miền nam", "Nhiệt độ đóng băng ở toàn bộ các nước phương Tây", "Trở thành khu vực an toàn nhất không có thiên tai", "Mưa đá xảy ra quanh năm không dứt"],
+            answerIndex: 0
+        },
+        {
+            question: "112. Chỉ số nào được sử dụng phổ biến để quy đổi và đo lường mức độ phát thải khí nhà kính?",
+            options: ["CO2e", "BOD5", "PM2.5", "CFC-11"],
+            answerIndex: 0
+        },
+        {
+            question: "113. Công nghệ CCS (Carbon Capture and Storage) là gì?",
+            options: ["Hệ thống cảnh báo bão sớm", "Là công nghệ thu giữ CO2 từ các nguồn phát thải (nhà máy điện, công nghiệp...) và lưu trữ lâu dài dưới lòng đất", "Máy lọc không khí cá nhân", "Phương pháp trồng lúa ít phát thải"],
+            answerIndex: 1
+        },
+        {
+            question: "114. Tại sao thị trường tín chỉ carbon lại quan trọng?",
+            options: ["Tạo điều kiện để kiểm soát được lượng khí nhà kính bằng việc mua bán", "Giúp các nhà máy nhiệt điện xả thải vô hạn", "Thay thế hoàn toàn tiền tệ quốc tế", "Nghiêm cấm hoàn toàn mọi hoạt động sản xuất công nghiệp"],
+            answerIndex: 0
+        },
+        {
+            question: "115. Tại Hội nghị COP26, Việt Nam đã có cam kết mạnh mẽ gì về khí hậu?",
+            options: ["Chấm dứt sử dụng ô tô chạy xăng vào 2030", "Sẽ đạt mức rác thải (phát thải) ròng bằng 0 vào năm 2050", "Không sử dụng năng lượng gió", "Dừng mọi hoạt động khai thác than đá vào 2024"],
+            answerIndex: 1
+        },
+        {
+            question: "116. Việt Nam đang chú trọng thúc đẩy mạnh loại năng lượng nào để thích ứng?",
+            options: ["Nhiệt điện đốt than", "Thủy điện quy mô siêu nhỏ", "Năng lượng mặt trời, năng lượng gió", "Điện hạt nhân"],
+            answerIndex: 2
+        },
+        {
+            question: "117. Sự nóng lên toàn cầu khiến phân bố của các loài sinh vật có nguy cơ dịch chuyển theo hướng nào?",
+            options: ["Từ Đông sang Tây", "Từ Nam ra Bắc", "Từ đất liền ra ngoài khơi xa", "Tập trung hoàn toàn ở đường xích đạo"],
+            answerIndex: 1
+        },
+        {
+            question: "118. Ngành chăn nuôi chịu tác động mạnh từ biến đổi khí hậu chủ yếu do hiện tượng gì?",
+            options: ["Động đất làm vỡ chuồng trại", "Bão cát", "Sốc nhiệt", "Triều cường dâng cao ngập chuồng trại trên núi"],
+            answerIndex: 2
+        },
+        {
+            question: "119. Khu vực Châu Phi chịu ảnh hưởng nặng nề nhất của biến đổi khí hậu thông qua hiện tượng gì?",
+            options: ["Bão tuyết", "Hạn hán kéo dài", "Sóng thần", "Siêu bão nhiệt đới"],
+            answerIndex: 1
+        },
+        {
+            question: "120. Tác động rõ rệt nhất của biến đổi khí hậu đối với Châu Á là gì?",
+            options: ["Núi lửa phun trào", "Mưa đá kéo dài", "Xâm nhập mặn", "Đóng băng diện rộng"],
+            answerIndex: 2
+        },
+        {
+            question: "121. Tác động rõ rệt nhất của biến đổi khí hậu đối với khu vực Nam Mỹ là gì?",
+            options: ["Gia tăng diện tích đồng cỏ", "Hoang mạc hóa hoàn toàn", "Phát triển mạnh các vùng đất ngập nước", "Rừng nhiệt đới thu hẹp"],
+            answerIndex: 3
+        },
+        {
+            question: "122. Biện pháp nào dưới đây thuộc nhóm THÍCH ỨNG với biến đổi khí hậu?",
+            options: ["Chuyển từ đi xe máy sang xe đạp", "Xây dựng đê biển chống ngập lụt", "Lắp đặt tấm pin năng lượng mặt trời trên mái nhà", "Ngừng sử dụng túi nilon"],
+            answerIndex: 1
+        },
+        {
+            question: "123. Biến đổi khí hậu ảnh hưởng gì đến vùng Cực?",
+            options: ["Băng tan làm thu hẹp nơi ở của các loài sinh vật vùng lạnh", "Lớp băng ở vùng cực ngày càng dày thêm", "Xuất hiện thêm nhiều ốc đảo xanh", "Nhiệt độ vùng cực giảm xuống sâu hơn"],
+            answerIndex: 0
+        },
+        {
+            question: "124. Biến đổi khí hậu ảnh hưởng gì đến tài nguyên nước bề mặt của Việt Nam?",
+            options: ["Mực nước các sông hoàn toàn không bị thay đổi", "Các dòng sông bốc hơi hết vào mùa khô", "Lưu lượng nước trên hầu hết các hệ thống sông tăng", "Lượng nước ngọt phong phú hơn trước"],
+            answerIndex: 2
+        },
+        {
+            question: "125. Thoái hóa đất ở Việt Nam diễn ra như thế nào dưới tác động của biến đổi khí hậu?",
+            options: ["Làm tăng độ tơi xốp của đất", "Tăng nguy cơ đất đai bị khô cằn", "Ngăn chặn quá trình xói mòn", "Biến toàn bộ đất nông nghiệp thành đầm lầy"],
+            answerIndex: 1
+        },
+        {
+            question: "126. Ảnh hưởng của biến đổi khí hậu như thế nào đến diện tích rừng của Việt Nam?",
+            options: ["Diện tích rừng đang tăng lên mạnh mẽ", "Diện tích rừng không bị ảnh hưởng", "Rừng nhiệt đới đang mở rộng nhanh chóng", "Diện tích rừng giảm dần"],
+            answerIndex: 3
+        },
+        {
+            question: "127. Biến đổi khí hậu tác động như thế nào đến tài nguyên khoáng sản tại Việt Nam?",
+            options: ["Không có hiện tượng gì đặc biệt", "Khoáng sản trồi lên mặt đất", "Hình thành các mỏ", "Các mỏ khoáng sản biến mất hoàn toàn"],
+            answerIndex: 2
+        },
+        {
+            question: "128. Biến đổi khí hậu tác động như thế nào đến mực nước ngầm?",
+            options: ["Mực nước ngầm giữ nguyên độ cao", "Mực nước ngầm dâng lên sát mặt đất", "Chất lượng nước ngầm tốt hơn", "Suy giảm cao độ tuyệt đối mực nước ngầm, làm giảm mực tích trữ nước ngầm"],
+            answerIndex: 3
+        },
+        {
+            question: "129. Biến đổi khí hậu ảnh hưởng như thế nào đến lĩnh vực nuôi trồng và khai thác thủy sản?",
+            options: ["Không ảnh hưởng đến thủy sản", "Năng suất cá tự nhiên tăng gấp đôi", "Diện tích nuôi cá nước ngọt giảm", "Làm nước sạch hơn để nuôi cá"],
+            answerIndex: 2
+        },
+        {
+            question: "130. Đâu là một tác động của Biến đổi khí hậu đến khu vực Đồng bằng Bắc Bộ?",
+            options: ["Hạn hán vĩnh viễn", "Lũ lụt và sạt lở đất xảy ra nhiều hơn do thời tiết cực đoan", "Băng giá quanh năm", "Bão cát bao phủ diện rộng"],
+            answerIndex: 1
+        },
+        {
+            question: "131. Sự khác biệt chính giữa việc 'thích ứng' và 'giảm nhẹ' biến đổi khí hậu là gì?",
+            options: ["Không có khác biệt", "Thích ứng giúp con người và hệ sinh thái điều chỉnh để đối phó... Giảm nhẹ tập trung vào giảm rác thải khí nhà kính", "Giảm nhẹ là xây đê, thích ứng là giảm lượng xe máy", "Thích ứng dễ thực hiện hơn giảm nhẹ"],
+            answerIndex: 1
+        }
+    ];
+
+    const container = document.getElementById('quiz-container');
+// Hàm xáo trộn mảng (Fisher-Yates)
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+// Xáo trộn câu hỏi và đáp án
+function shuffleQuestionsAndAnswers(questions) {
+    // Đảo thứ tự câu hỏi
+    shuffleArray(questions);
+
+    // Đảo thứ tự đáp án của từng câu
+    questions.forEach(q => {
+        const options = q.options.map((text, index) => ({
+            text,
+            correct: index === q.answerIndex
+        }));
+
+        shuffleArray(options);
+
+        q.options = options.map(o => o.text);
+        q.answerIndex = options.findIndex(o => o.correct);
+    });
+}
+
+    // Hàm tạo giao diện câu hỏi
+    function renderQuiz() {
+        questionsData.forEach((q, qIndex) => {
+            const questionBlock = document.createElement('div');
+            questionBlock.className = 'question-block';
+
+            const title = document.createElement('div');
+            title.className = 'question-title';
+            title.innerText = q.question;
+            questionBlock.appendChild(title);
+
+            const optionsList = document.createElement('ul');
+            optionsList.className = 'options';
+
+            const showAnswerBtn = document.createElement('button');
+            showAnswerBtn.className = 'show-answer-btn';
+            showAnswerBtn.innerText = 'Xem đáp án đúng';
+
+            q.options.forEach((optText, optIndex) => {
+                const li = document.createElement('li');
+                li.innerText = optText;
+                
+                li.onclick = () => handleSelection(li, optionsList, optIndex, q.answerIndex, showAnswerBtn);
+                
+                optionsList.appendChild(li);
+            });
+
+            showAnswerBtn.onclick = () => showCorrectAnswer(optionsList, q.answerIndex);
+
+            questionBlock.appendChild(optionsList);
+            questionBlock.appendChild(showAnswerBtn);
+            container.appendChild(questionBlock);
+        });
+    }
+
+    // Hàm xử lý khi người dùng chọn đáp án
+    function handleSelection(selectedLi, optionsList, selectedIdx, correctIdx, btn) {
+        // Vô hiệu hóa tất cả các lựa chọn sau khi đã click
+        const allOptions = optionsList.querySelectorAll('li');
+        allOptions.forEach(li => li.classList.add('disabled'));
+
+        if (selectedIdx === correctIdx) {
+            // Trả lời đúng
+            selectedLi.classList.add('correct');
+            selectedLi.innerHTML += ' <span class="icon">✅</span>';
+        } else {
+            // Trả lời sai
+            selectedLi.classList.add('incorrect');
+            selectedLi.innerHTML += ' <span class="icon">❌</span>';
+            // Hiện nút xem đáp án đúng
+            btn.style.display = 'inline-block';
+        }
+    }
+
+    // Hàm hiển thị đáp án đúng khi bấm nút
+    function showCorrectAnswer(optionsList, correctIdx) {
+        const allOptions = optionsList.querySelectorAll('li');
+        const correctLi = allOptions[correctIdx];
+        
+        // Nếu chưa có dấu check thì thêm vào để làm nổi bật
+        if (!correctLi.classList.contains('correct')) {
+            correctLi.classList.add('correct');
+            correctLi.innerHTML += ' <span class="icon">✅ (Đáp án đúng)</span>';
+        }
+    }
+
+    // Khởi tạo app
+    shuffleQuestionsAndAnswers(questionsData);
+    renderQuiz();
+</script>
+
+</body>
+</html>
